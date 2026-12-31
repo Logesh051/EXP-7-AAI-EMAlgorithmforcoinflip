@@ -19,8 +19,6 @@ To implement the Expectation-Maximization (EM) algorithm to estimate the head pr
 
 ## Working
 
-The EM algorithm works in two steps:
-
 - **E-step:** Estimates how likely each experiment came from Coin A or Coin B.
 - **M-step:** Updates the head probabilities of both coins using the estimated probabilities.
 
@@ -48,6 +46,10 @@ print("Coin A:", round(a, 3))
 print("Coin B:", round(b, 3))
 print("Probability of Coin A:", round(pi, 3))
 ```
+
+## Output
+
+![Program Output](https://github.com/user-attachments/assets/9989bc5d-86f3-42be-a0b4-67b740d34e85)
 
 ## Result
 
