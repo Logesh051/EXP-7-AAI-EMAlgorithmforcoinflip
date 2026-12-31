@@ -191,109 +191,23 @@ python3 EMCOINFLIP.py
 ### Program 
 ```python
 import numpy as np
-from scipy.stats import binom
 
-def em_coin_flipping_converge(tolerance=1e-8):
-    experiments = [
-        (5, 5),
-        (9, 1),
-        (8, 2),
-        (4, 6),
-        (7, 3)
-    ]
+data = np.array([5, 9, 8, 4, 7])
+n = 10
+a, b, pi = 0.6, 0.5, 0.5
 
-    theta_a = 0.60
-    theta_b = 0.50
-    prior_a = 0.50
-    prior_b = 1 - prior_a
+for _ in range(1000):
+    p1 = pi * a**data * (1-a)**(n-data)
+    p2 = (1-pi) * b**data * (1-b)**(n-data)
+    w = p1 / (p1 + p2)
 
-    iteration_count = 0
-    first_step = True
+    a = np.sum(w * data) / (n * np.sum(w))
+    b = np.sum((1-w) * data) / (n * np.sum(1-w))
+    pi = np.mean(w)
 
-    print("--- EXPERIMENT DATA ---")
-
-    for i, (heads, tails) in enumerate(experiments, 1):
-        print(f"E{i}: Heads = {heads}, Tails = {tails}")
-
-    while True:
-        iteration_count += 1
-
-        expected_heads_a = 0.0
-        expected_tails_a = 0.0
-        expected_heads_b = 0.0
-        expected_tails_b = 0.0
-
-        if first_step:
-            print("\n--- FIRST E-STEP ---")
-
-        for i, (heads, tails) in enumerate(experiments, 1):
-            n = heads + tails
-
-            likelihood_a = binom.pmf(heads, n, theta_a)
-            likelihood_b = binom.pmf(heads, n, theta_b)
-
-            prob_a = (
-                prior_a * likelihood_a
-                / (prior_a * likelihood_a + prior_b * likelihood_b)
-            )
-
-            prob_b = 1 - prob_a
-
-            expected_heads_a += prob_a * heads
-            expected_tails_a += prob_a * tails
-
-            expected_heads_b += prob_b * heads
-            expected_tails_b += prob_b * tails
-
-            if first_step:
-                print(
-                    f"E{i}: P(A|E) = {prob_a:.4f}, "
-                    f"P(B|E) = {prob_b:.4f}"
-                )
-
-        new_theta_a = expected_heads_a / (
-            expected_heads_a + expected_tails_a
-        )
-
-        new_theta_b = expected_heads_b / (
-            expected_heads_b + expected_tails_b
-        )
-
-        if first_step:
-            print("\n--- FIRST M-STEP ---")
-            print(
-                f"Coin A: Expected Heads = {expected_heads_a:.4f}, "
-                f"Expected Tails = {expected_tails_a:.4f}"
-            )
-            print(
-                f"Coin B: Expected Heads = {expected_heads_b:.4f}, "
-                f"Expected Tails = {expected_tails_b:.4f}"
-            )
-            print(f"New Theta A = {new_theta_a:.4f}")
-            print(f"New Theta B = {new_theta_b:.4f}")
-            first_step = False
-
-        if (
-            abs(new_theta_a - theta_a) < tolerance
-            and abs(new_theta_b - theta_b) < tolerance
-        ):
-            theta_a = new_theta_a
-            theta_b = new_theta_b
-            break
-
-        theta_a = new_theta_a
-        theta_b = new_theta_b
-
-    print("\n--- CONVERGENCE REACHED ---")
-    print(f"Algorithm converged after {iteration_count} iterations.")
-    print(f"Final Theta A = {theta_a:.4f}")
-    print(f"Final Theta B = {theta_b:.4f}")
-    print(f"Coin A probability of Heads = {theta_a:.2f}")
-    print(f"Coin B probability of Heads = {theta_b:.2f}")
-
-
-if __name__ == "__main__":
-    em_coin_flipping_converge()
+print("Coin A:", round(a, 3))
+print("Coin B:", round(b, 3))
+print("Probability of Coin A:", round(pi, 3))
 ```
 
 ### Output 
